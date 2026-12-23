@@ -1,5 +1,12 @@
 # Privacy
 
-DiskWiper works offline. It does not collect, store remotely or transmit any data, and does not transfer any information to other networked systems unless specifically requested by the user.
+DiskWiper has no accounts, telemetry or analytics, and does not send any information about your drives, files or computer anywhere.
 
-Local data only: window and wipe settings in `%APPDATA%\DiskWiper\config.json`.
+The program makes two requests to GitHub at startup:
+
+* `api.github.com/repos/AloneBown/DiskWiper/releases/latest` - checks whether a newer release exists
+* `raw.githubusercontent.com/AloneBown/DiskWiper/main/smart_db.json` - downloads the current SMART attribute database
+
+Like any web request, they expose your IP address and a `User-Agent` string to GitHub; nothing else is sent. Without network access the program works with its bundled `smart_db.json`.
+
+Local data only: settings in `%APPDATA%\DiskWiper\config.json`.
