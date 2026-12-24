@@ -1,7 +1,5 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>Build</h1>
-<p>DiskWiper is built into a standalone folder with <a href="https://nuitka.net/">Nuitka</a>. Releases are built by GitHub Actions (see <a href="https://claude.ai/chat/Code-Signing-Policy">Code signing policy</a>); this page describes a local build.</p>
+<html><head></head><body><h1>Build</h1>
+<p>DiskWiper is built into a standalone folder with <a href="https://nuitka.net">Nuitka</a>. Releases are built by GitHub Actions (see <a>Code signing policy</a>); this page describes a local build.</p>
 <h2>Requirements</h2>
 <ul>
 <li>Windows 10/11, 64-bit</li>
@@ -32,11 +30,10 @@ smartctl/ | smartctl.exe, drivedb.h and smartmontools COPYING (GPL)
 <p>Ship the whole folder, the exe does not work without the files next to it.</p>
 <h2>Troubleshooting</h2>
 <ul>
+<li><strong>SMART over USB does nothing in the build</strong> - check that <code>smartctl\smartctl.exe</code> exists inside the built folder. Nuitka's <code>--include-data-dir</code> does not copy executables, so <code>smartctl.exe</code> has to be added with <code>--include-data-files</code>.</li>
 <li><strong><code>No tool module 'ilink' found</code> (SCons)</strong> - Nuitka found no C compiler. Install Visual Studio Build Tools or add <code>--mingw64</code>.</li>
 <li><strong><code>^</code> is not recognized in PowerShell</strong> - put the whole command on one line.</li>
 <li><strong>The exe starts and closes at once</strong> - run <code>python main.py</code> in an administrator console to see the traceback.</li>
 <li><strong>Antivirus flags the exe</strong> - unsigned Nuitka builds are often flagged by heuristics. Check on VirusTotal and report a false positive to the vendor.</li>
 <li><strong>A build is not reproducible on another PC</strong> - use the same Python and Nuitka versions as the CI workflow.</li>
-</ul></body></html><!--EndFragment-->
-</body>
-</html>
+</ul></body></html>
