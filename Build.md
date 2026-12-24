@@ -1,39 +1,74 @@
-<html><head></head><body><h1>Build</h1>
-<p>DiskWiper is built into a standalone folder with <a href="https://nuitka.net">Nuitka</a>. Releases are built by GitHub Actions (see <a>Code signing policy</a>); this page describes a local build.</p>
-<h2>Requirements</h2>
-<ul>
-<li>Windows 10/11, 64-bit</li>
-<li>Python 3.12 (python.org installer, with "Add to PATH")</li>
-<li>A C compiler: Visual Studio Build Tools (workload "Desktop development with C++") or MinGW64. Nuitka can download MinGW64 itself when you pass <code>--mingw64</code>.</li>
-<li>Git</li>
-</ul>
-<h2>Prepare the sources</h2>
-<pre><code>git clone https://github.com/AloneBown/DiskWiper.git
+# Build
+
+DiskWiper is built into a standalone folder with [Nuitka](https://nuitka.net). Releases are built by GitHub Actions (see [Code signing policy](Code-Signing-Policy)); this page describes a local build.
+
+## Requirements
+
+* Windows 10/11, 64-bit
+* Python 3.12 (python.org installer, with "Add to PATH")
+* A C compiler: Visual Studio Build Tools (workload "Desktop development with C++") or MinGW64. Nuitka can download MinGW64 itself when you pass `--mingw64`.
+* Git
+
+## Prepare the sources
+
+```
+git clone https://github.com/AloneBown/DiskWiper.git
 cd DiskWiper
 python -m venv .venv
 .venv\Scripts\activate
-pip install nuitka zstandard ordered-set customtkinter pillow qrcode
-</code></pre>
-<p>The repository must contain these files next to <code>main.py</code>:</p>
+pip install nuitka zstandard ordered-set customtkinter pillow qrcode certifi
+```
 
-Path | Purpose
--- | --
-icon.ico | window and exe icon
-smart_db.json | vendor SMART attribute database
-smartctl/ | smartctl.exe, drivedb.h and smartmontools COPYING (GPL)
+The repository must contain these files next to `main.py`:
 
+| Path | Purpose |
+|---|---|
+| `icon.ico` | window and exe icon |
+| `smart_db.json` | vendor SMART attribute database |
+| `smartctl/` | `smartctl.exe`, `drivedb.h` and smartmontools `COPYING` (GPL) |
 
-<h2>Result</h2>
-<p>The build is in <code>build\main.dist\</code>. Run <code>build\main.dist\DiskWiper.exe</code> to test it on a real machine, then pack the folder:</p>
-<pre><code>powershell Compress-Archive -Path build\main.dist\* -DestinationPath DiskWiper.zip
-</code></pre>
-<p>Ship the whole folder, the exe does not work without the files next to it.</p>
-<h2>Troubleshooting</h2>
-<ul>
-<li><strong>SMART over USB does nothing in the build</strong> - check that <code>smartctl\smartctl.exe</code> exists inside the built folder. Nuitka's <code>--include-data-dir</code> does not copy executables, so <code>smartctl.exe</code> has to be added with <code>--include-data-files</code>.</li>
-<li><strong><code>No tool module 'ilink' found</code> (SCons)</strong> - Nuitka found no C compiler. Install Visual Studio Build Tools or add <code>--mingw64</code>.</li>
-<li><strong><code>^</code> is not recognized in PowerShell</strong> - put the whole command on one line.</li>
-<li><strong>The exe starts and closes at once</strong> - run <code>python main.py</code> in an administrator console to see the traceback.</li>
-<li><strong>Antivirus flags the exe</strong> - unsigned Nuitka builds are often flagged by heuristics. Check on VirusTotal and report a false positive to the vendor.</li>
-<li><strong>A build is not reproducible on another PC</strong> - use the same Python and Nuitka versions as the CI workflow.</li>
-</ul></body></html>
+Run from source for a quick check (needs an administrator console for SMART and raw disk access):
+
+```
+python main.py
+```
+
+## Build
+
+One line. In PowerShell `^` does not continue a line, so do not split it; in `cmd` you can.
+
+```
+python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter --include-package=customtkinter --include-package-data=customtkinter --include-package-data=certifi --windows-console-mode=disable --windows-uac-admin --windows-icon-from-ico=icon.ico --include-data-files=icon.ico=icon.ico --include-data-files=smart_db.json=smart_db.json --include-data-dir=smartctl=smartctl --include-data-files=smartctl/smartctl.exe=smartctl/smartctl.exe --output-filename=DiskWiper.exe --output-dir=build main.py
+```
+
+Add `--mingw64` if no compiler is installed. The first build takes several minutes, later ones are faster.
+
+What the flags do:
+
+| Flag | Why |
+|---|---|
+| `--standalone` | folder with the exe and its dependencies; `--onefile` is not used because it triggers antivirus heuristics |
+| `--enable-plugin=tk-inter` | Tk/Tcl runtime |
+| `--include-package=customtkinter`, `--include-package-data=customtkinter` | the GUI library with its themes and fonts |
+| `--windows-uac-admin` | the exe asks for administrator rights |
+| `--windows-console-mode=disable` | no console window |
+| `--include-data-files`, `--include-data-dir` | icon, SMART database and bundled smartctl. `smartctl.exe` must be listed with `--include-data-files`: `--include-data-dir` skips executables and DLLs |
+
+## Result
+
+The build is in `build\main.dist\`. Run `build\main.dist\DiskWiper.exe` to test it on a real machine, then pack the folder:
+
+```
+powershell Compress-Archive -Path build\main.dist\* -DestinationPath DiskWiper.zip
+```
+
+Ship the whole folder, the exe does not work without the files next to it.
+
+## Troubleshooting
+
+* **SMART over USB does nothing in the build** - check that `smartctl\smartctl.exe` exists inside the built folder. Nuitka's `--include-data-dir` does not copy executables, so `smartctl.exe` has to be added with `--include-data-files`.
+* **`No tool module 'ilink' found` (SCons)** - Nuitka found no C compiler. Install Visual Studio Build Tools or add `--mingw64`.
+* **`^` is not recognized in PowerShell** - put the whole command on one line.
+* **The exe starts and closes at once** - run `python main.py` in an administrator console to see the traceback.
+* **Antivirus flags the exe** - unsigned Nuitka builds are often flagged by heuristics. Check on VirusTotal and report a false positive to the vendor.
+* **A build is not reproducible on another PC** - use the same Python and Nuitka versions as the CI workflow.
